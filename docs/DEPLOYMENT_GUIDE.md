@@ -49,6 +49,13 @@ select public.bootstrap_first_admin('email-anda@kampus.ac.id');
 3. Buka **Review**, tekan **Setujui semua yang valid**, lalu **Terapkan ke database**.
 4. Buka **AI Configuration** dan tekan **Uji koneksi** untuk memastikan kunci Claude API bekerja.
 
+**6. Sebelum mengundang pengguna lain: pasang SMTP sendiri**
+Layanan email bawaan Supabase hanya mengirim ke alamat anggota tim project dan dibatasi beberapa email per jam. Tanpa SMTP sendiri, dosen dan praja yang mendaftar tidak akan menerima email konfirmasi, sehingga tidak bisa masuk.
+1. Siapkan layanan email transaksional (mis. Resend, Brevo, Postmark, atau SMTP kampus) dengan domain pengirim yang sudah diverifikasi.
+2. Di Supabase, buka **Authentication → Emails → SMTP Settings**, aktifkan *Custom SMTP*, lalu isi host, port, username, kata sandi, dan alamat pengirim. Kata sandi SMTP hanya diisi di sana.
+3. Di **Authentication → Rate Limits**, sesuaikan batas email per jam dengan jumlah pendaftar yang diperkirakan.
+4. Uji dengan mendaftar memakai alamat di luar tim project.
+
 **Pembaruan skema di Jalur A.** Bila ada migrasi baru, buat berkas yang hanya berisi migrasi setelah versi terakhir yang sudah diterapkan, lalu jalankan di SQL Editor sebelum kode baru di-deploy. Bila salah satu migrasi di dalamnya sudah pernah dijalankan, berkas itu menolak berjalan tanpa mengubah apa pun.
 
 ```bash
