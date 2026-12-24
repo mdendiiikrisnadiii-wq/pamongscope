@@ -14,6 +14,14 @@ Untuk menaikkan akun yang sudah terdaftar:
 npm run bootstrap:admin -- --email dosen@kampus.ac.id --promote
 ```
 
+**Tanpa terminal (SQL Editor Supabase).** Daftarkan akun lewat halaman `/register`, konfirmasi email, lalu jalankan perintah berikut di SQL Editor project Supabase:
+
+```sql
+select public.bootstrap_first_admin('admin@kampus.ac.id');
+```
+
+Fungsi ini hanya dapat dipanggil oleh pemilik database (SQL Editor), tidak lewat API. Kata sandi tetap dipilih sendiri oleh pemilik akun dan tidak pernah melewati SQL.
+
 - Kata sandi dibaca dari variabel lingkungan, tidak dari argumen baris perintah, agar tidak tercatat di riwayat shell. Bila tidak diisi, skrip membuat sandi acak kuat dan menampilkannya **sekali**. Segera ganti setelah login pertama.
 - Skrip menolak berjalan bila sudah ada administrator aktif, kecuali dengan `--force`.
 - Aksi bootstrap tercatat di Audit Logs (`bootstrap_admin`).

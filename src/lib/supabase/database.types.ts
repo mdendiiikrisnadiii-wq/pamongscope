@@ -701,6 +701,9 @@ isOneToOne: false
 "bilingual_tsvector":
 { Args: { "p_text": string }; Returns: unknown
                            },
+"bootstrap_first_admin":
+{ Args: { "p_email": string,"p_force"?: boolean }; Returns: string
+                           },
 "build_search_tsquery":
 { Args: { "p_query": string }; Returns: unknown
                            },

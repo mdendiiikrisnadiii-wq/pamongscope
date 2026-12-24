@@ -228,7 +228,7 @@ export default async function ExplorerPage({ searchParams }: PageProps<"/app/jou
 
           {rows && rows.length > 0 ? (
             view === "kartu" ? (
-              <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
                 {rows.map((j) => (
                   <li key={j.id}>
                     <JournalCard j={j as JournalSearchRow} saved={saved.has(j.id)} inCompare={compareIds.has(j.id)} />

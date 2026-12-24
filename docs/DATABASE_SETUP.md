@@ -23,7 +23,7 @@ npm run db:types
 ## Supabase Cloud
 
 1. Buat project baru di https://supabase.com (pilih region terdekat, mis. Singapura).
-2. Hubungkan CLI ke project, lalu dorong migrasi:
+2. Dorong migrasi. Tanpa terminal: tempel berkas hasil `node scripts/build-cloud-sql.mjs --out supabase-setup.sql` di SQL Editor ([DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md#jalur-a-dari-browser)). Dengan CLI: hubungkan CLI ke project, lalu dorong migrasi:
 
 ```bash
 npx supabase login

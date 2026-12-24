@@ -85,6 +85,7 @@ erDiagram
 | `merge_journals(keep, remove, reason)` | admin | memindahkan riwayat/relasi lalu menandai jurnal `merged` |
 | `admin_save_journal(p jsonb)` | admin | simpan jurnal + metadata + kategori + versi scope |
 | `admin_set_accreditation_status(...)` | admin | ubah status akreditasi dengan catatan bertanggal |
+| `bootstrap_first_admin(email, force?)` | pemilik database (SQL Editor) | menjadikan akun terdaftar administrator pertama; tidak dapat dipanggil lewat API |
 | `check_ai_rate_limit()` | server | batas permintaan AI per jam per akun |
 | `purge_expired_analyses()` | pg_cron | menghapus analisis melewati masa simpan |
 | `public_landing_stats()` | publik | angka landing page (semuanya dari database) |

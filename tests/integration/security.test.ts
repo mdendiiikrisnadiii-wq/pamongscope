@@ -146,6 +146,15 @@ describe("official journal data", () => {
     }
   });
 
+  it("the SQL Editor admin bootstrap cannot be reached through the API, not even with the secret key", async () => {
+    for (const client of [userA.client, service, anon()]) {
+      const { error } = await client.rpc("bootstrap_first_admin", { p_email: userA.email, p_force: true });
+      expect(error).not.toBeNull();
+    }
+    const { data } = await service.from("profiles").select("role").eq("id", userA.id).single();
+    expect(data?.role).toBe("user");
+  });
+
   it("users cannot read audit logs or AI logs of others", async () => {
     const { data: audit } = await userA.client.from("audit_logs").select("id").limit(1);
     expect(audit).toEqual([]);

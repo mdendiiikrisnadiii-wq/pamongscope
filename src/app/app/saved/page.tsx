@@ -40,7 +40,7 @@ export default async function SavedPage() {
         <p className="mb-4 text-sm text-ink-muted">{unavailable} jurnal tersimpan sedang tidak aktif di database dan tidak ditampilkan.</p>
       ) : null}
       {ids.length && rows?.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           {(saved ?? []).map((s) => {
             const j = byId.get(s.journal_id);
             if (!j) return null;
