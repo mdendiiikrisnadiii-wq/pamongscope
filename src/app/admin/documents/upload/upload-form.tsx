@@ -56,22 +56,42 @@ export function UploadForm({ maxMb, documents }: { maxMb: number; documents: { i
   const errors = form.formState.errors;
   const busy = stage !== "idle";
 
+  function fileProblem(candidate: File): string | null {
+    const isPdf = candidate.type === "application/pdf" || candidate.name.toLowerCase().endsWith(".pdf");
+    if (!isPdf) return "Hanya berkas PDF yang diterima.";
+    if (candidate.size === 0) return "Berkas kosong.";
+    if (candidate.size > maxMb * 1024 * 1024) return `Ukuran berkas melebihi batas ${maxMb} MB.`;
+    return null;
+  }
+
   function pick(candidate: File | undefined | null) {
     setFileError(null);
     if (!candidate) return;
-    const isPdf = candidate.type === "application/pdf" || candidate.name.toLowerCase().endsWith(".pdf");
-    if (!isPdf) return setFileError("Hanya berkas PDF yang diterima.");
-    if (candidate.size === 0) return setFileError("Berkas kosong.");
-    if (candidate.size > maxMb * 1024 * 1024) return setFileError(`Ukuran berkas melebihi batas ${maxMb} MB.`);
+    const problem = fileProblem(candidate);
+    if (problem) return setFileError(problem);
     setFile(candidate);
     if (!form.getValues("title")) {
       form.setValue("title", candidate.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").slice(0, 300), { shouldValidate: true });
     }
   }
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  // A file chosen before the page finished loading never reached onChange; the input still holds it.
+  function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
+    const input = e.currentTarget.elements.namedItem("sk-file");
+    const pending = !file && input instanceof HTMLInputElement ? (input.files?.[0] ?? null) : null;
+    return form.handleSubmit((values) => submit(values, pending))(e);
+  }
+
+  async function submit(values: FormValues, pending: File | null) {
     setServerError(null);
-    if (!file) {
+    let chosen = file;
+    if (pending) {
+      const problem = fileProblem(pending);
+      if (problem) return setFileError(problem);
+      chosen = pending;
+      setFile(pending);
+    }
+    if (!chosen) {
       setFileError("Pilih berkas PDF SK terlebih dahulu.");
       return;
     }
@@ -80,7 +100,7 @@ export function UploadForm({ maxMb, documents }: { maxMb: number; documents: { i
     const supabase = createClient();
     const { error: uploadError } = await supabase.storage
       .from("sk-documents")
-      .upload(path, file, { contentType: "application/pdf", upsert: false });
+      .upload(path, chosen, { contentType: "application/pdf", upsert: false });
     if (uploadError) {
       setStage("idle");
       setServerError(
@@ -94,7 +114,7 @@ export function UploadForm({ maxMb, documents }: { maxMb: number; documents: { i
     setStage("verifying");
     const result = await registerSkDocument({
       storagePath: path,
-      fileName: file.name,
+      fileName: chosen.name,
       title: values.title,
       documentType: values.documentType,
       relatedDocumentId: values.relatedDocumentId,
@@ -113,10 +133,10 @@ export function UploadForm({ maxMb, documents }: { maxMb: number; documents: { i
     }
     toast.success(result.message ?? "Dokumen diunggah.");
     router.push(`/admin/documents/${result.data?.id}?baru=1`);
-  });
+  }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6">
+    <form onSubmit={handleFormSubmit} noValidate className="space-y-6">
       {serverError ? <Alert tone="danger" title="Dokumen belum tersimpan">{serverError}</Alert> : null}
 
       <div>
@@ -164,6 +184,7 @@ export function UploadForm({ maxMb, documents }: { maxMb: number; documents: { i
         )}
         <input
           ref={inputRef}
+          name="sk-file"
           type="file"
           accept="application/pdf,.pdf"
           className="sr-only"
