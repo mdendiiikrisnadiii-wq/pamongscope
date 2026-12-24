@@ -6,6 +6,7 @@ import { AIError } from "@/lib/ai";
 import { type ActionResult, fail, ok, toActionError, zodFieldErrors } from "@/lib/action-result";
 import { assertAdmin } from "@/lib/auth/dal";
 import { INFORMATIONAL_FLAGS, hasBlockingFlag } from "@/lib/constants";
+import { formatNumber } from "@/lib/format";
 import { countPdfPages, PdfReadError } from "@/lib/pdf/extract";
 import { looksLikePdf, megabytes, safeFileName, sha256Hex } from "@/lib/pdf/validate";
 import { PipelineError, SK_BUCKET, cancelExtraction, startExtraction } from "@/lib/sk/pipeline";
@@ -232,8 +233,8 @@ export async function startProcessing(
     const supabase = await createClient();
     const res = await startExtraction(supabase, user.id, documentId);
     revalidateDocument(documentId);
-    const parts = [`Teks ${res.totalPages} halaman terbaca.`];
-    if (res.parserRows > 0) parts.push(`Tabel lampiran dibaca langsung dari teks PDF: ${res.parserRows} baris.`);
+    const parts = [`Teks ${formatNumber(res.totalPages)} halaman terbaca.`];
+    if (res.parserRows > 0) parts.push(`Tabel lampiran dibaca langsung dari teks PDF: ${formatNumber(res.parserRows)} baris.`);
     if (res.aiChunks > 0) parts.push(`AI memproses ${res.aiChunks} bagian halaman${res.scanned ? ` (${res.scanned} halaman hasil pindai)` : ""}.`);
     else parts.push("Hasil siap diperiksa.");
     return ok(res, parts.join(" "));
@@ -320,7 +321,7 @@ export async function reviewRecords(input: {
     const label = { approved: "disetujui", rejected: "ditolak", needs_correction: "dikembalikan untuk perbaikan", pending: "dikembalikan ke antrean" }[v.decision];
     return ok(
       { updated: allowed.length, skipped },
-      `${allowed.length} baris ${label}${skipped ? `; ${skipped} baris dilewati (perlu diperbaiki atau sudah diterapkan)` : ""}.`,
+      `${formatNumber(allowed.length)} baris ${label}${skipped ? `; ${formatNumber(skipped)} baris dilewati (perlu diperbaiki atau sudah diterapkan)` : ""}.`,
     );
   } catch (error) {
     return toActionError(error);
@@ -341,7 +342,7 @@ export async function approveAllClean(documentId: string): Promise<ActionResult<
     const updated = Number(data ?? 0);
     if (updated === 0) return fail("Tidak ada baris tanpa tanda peringatan. Periksa baris satu per satu.");
     revalidateDocument(documentId);
-    return ok({ updated }, `${updated} baris valid disetujui. Baris bertanda tetap menunggu pemeriksaan manual.`);
+    return ok({ updated }, `${formatNumber(updated)} baris valid disetujui. Baris bertanda tetap menunggu pemeriksaan manual.`);
   } catch (error) {
     return toActionError(error);
   }

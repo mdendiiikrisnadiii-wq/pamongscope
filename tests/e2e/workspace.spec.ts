@@ -41,18 +41,21 @@ test("comparison, saved journals and notes", async ({ page }) => {
 
   await page.goto("/app/saved");
   await expect(page.getByRole("heading", { name: names[0] })).toBeVisible();
+  // Unique per run: the save button only appears when the note differs from the stored one.
+  const noteText = `Rencana submit artikel tata kelola, Maret (${Date.now()}).`;
   const note = page.getByLabel("Catatan").first();
-  await note.fill("Rencana submit artikel tata kelola, Maret.");
+  await note.fill(noteText);
   await page.getByRole("button", { name: "Simpan catatan" }).click();
   await expect(page.getByText("Catatan disimpan.")).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Catatan").first()).toHaveValue("Rencana submit artikel tata kelola, Maret.");
+  await expect(page.getByLabel("Catatan").first()).toHaveValue(noteText);
 });
 
 test("profile update and password change require the current password", async ({ page }) => {
   await signIn(page, E2E_USER.email, E2E_USER.password);
   await page.goto("/app/profile");
-  await page.getByLabel("Fakultas / program studi / unit").fill("Fakultas Politik Pemerintahan");
+  // Unique per run: "Simpan profil" stays disabled when nothing changed.
+  await page.getByLabel("Fakultas / program studi / unit").fill(`Fakultas Politik Pemerintahan ${Date.now()}`);
   await page.getByRole("button", { name: "Simpan profil" }).click();
   await expect(page.getByText("Profil diperbarui.")).toBeVisible();
 
