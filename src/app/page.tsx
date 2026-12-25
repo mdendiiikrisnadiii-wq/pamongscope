@@ -513,8 +513,8 @@ export default async function LandingPage() {
               (IPDN).
             </p>
             <p>
-              PAMONGSCOPE bukan situs resmi IPDN maupun institusi lain. Status akreditasi berasal dari SK yang telah diverifikasi
-              operator; konfirmasi pada sumber resmi sebelum mengambil keputusan publikasi.
+              Status akreditasi berasal dari SK yang telah diverifikasi operator; konfirmasi pada sumber resmi sebelum mengambil
+              keputusan publikasi.
             </p>
           </div>
         </div>
