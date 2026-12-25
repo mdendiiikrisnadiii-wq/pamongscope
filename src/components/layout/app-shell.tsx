@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { LogOut, Menu, X } from "lucide-react";
+import { House, LogOut, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import { initials } from "@/lib/format";
@@ -68,17 +68,25 @@ function SidebarBody({ area, user, pathname, onNavigate }: { area: "user" | "adm
       </div>
       <div className="flex-1 overflow-y-auto px-3 pb-6">
         <NavList groups={groups} pathname={pathname} onNavigate={onNavigate} />
-        {user.role === "admin" ? (
-          <div className="mt-6 border-t border-white/10 px-3 pt-4">
+        <div className="mt-6 border-t border-white/10 pt-4">
+          <Link
+            href="/"
+            onClick={onNavigate}
+            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-navy-100 transition-colors duration-150 hover:bg-white/5 hover:text-white"
+          >
+            <House className="size-4 shrink-0 text-navy-200" aria-hidden="true" />
+            <span className="truncate">Halaman depan</span>
+          </Link>
+          {user.role === "admin" ? (
             <Link
               href={area === "admin" ? "/app" : "/admin"}
               onClick={onNavigate}
-              className="text-sm text-navy-100 underline decoration-gold-400 underline-offset-4 transition-colors duration-150 hover:text-white"
+              className="mt-3 block px-3 text-sm text-navy-100 underline decoration-gold-400 underline-offset-4 transition-colors duration-150 hover:text-white"
             >
               {area === "admin" ? "Buka tampilan pengguna" : "Buka Admin Control Center"}
             </Link>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
       <div className="border-t border-white/10 px-4 py-4">
         <div className="flex items-center gap-3">

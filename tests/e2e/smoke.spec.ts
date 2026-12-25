@@ -44,6 +44,22 @@ test.describe("every page renders without errors or horizontal scroll", () => {
     await expect(page.getByRole("heading", { name: "Halaman tidak ditemukan" })).toBeVisible();
   });
 
+  test("a signed-in user can get back to the landing page from the app menu", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await signIn(page, E2E_USER.email, E2E_USER.password);
+    await page.goto("/app/journals");
+    await page.getByRole("complementary", { name: "Sidebar" }).getByRole("link", { name: "Halaman depan" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { name: "Kontributor PAMONGSCOPE" })).toBeVisible();
+
+    // On a phone the same link sits in the menu drawer.
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/app");
+    await page.getByRole("button", { name: "Buka menu navigasi" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "Halaman depan" }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
   test("a regular user is kept out of every admin page", async ({ page }) => {
     await signIn(page, E2E_USER.email, E2E_USER.password);
     for (const r of ["/admin/users", "/admin/settings", "/admin/ai", "/admin/audit"]) {
