@@ -468,7 +468,7 @@ export default async function LandingPage() {
       <footer className="bg-navy-950 text-navy-100">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.3fr_0.8fr_0.7fr_1.3fr]">
           <div>
-            <Logo tone="dark" />
+            <Logo tone="dark" belowFold />
             <p className="mt-4 max-w-sm text-sm font-medium text-white">Navigate Knowledge. Empower Research.</p>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-navy-200">
               Platform pencarian, analisis, dan rekomendasi jurnal ilmiah untuk mendukung produktivitas publikasi dosen dan praja.

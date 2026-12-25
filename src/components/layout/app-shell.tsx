@@ -123,7 +123,7 @@ export function AppShell({ area, user, children }: { area: "user" | "admin"; use
       </aside>
 
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-navy-800 bg-navy-900 px-4 py-3 lg:hidden">
-        <Logo href={area === "admin" ? "/admin" : "/app"} tone="dark" subtitle={false} />
+        <Logo href={area === "admin" ? "/admin" : "/app"} tone="dark" size="sm" />
         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
           <DialogPrimitive.Trigger
             className="rounded-md p-2 text-white transition-colors duration-150 hover:bg-white/10"
