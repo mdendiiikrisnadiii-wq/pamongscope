@@ -224,7 +224,10 @@ function apiDetail(error: unknown): string | null {
     .join(" · ");
 }
 
-function mapSdkError(error: unknown): AIError {
+export const AI_NO_CREDIT_MESSAGE =
+  "Saldo kredit Claude API tidak cukup. Administrator perlu mengisi saldo di platform.claude.com (Settings → Billing), lalu menjalankan ulang. Kunci API-nya sendiri tidak bermasalah.";
+
+export function mapSdkError(error: unknown): AIError {
   if (error instanceof AIError) return error;
   const detail = apiDetail(error);
   if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
@@ -256,6 +259,10 @@ function mapSdkError(error: unknown): AIError {
     });
   }
   if (error instanceof Anthropic.BadRequestError) {
+    // The API answers an empty prepaid balance with a 400, not a 402: name it.
+    if ((error.message?.toLowerCase() ?? "").includes("credit balance")) {
+      return new AIError("config_missing", AI_NO_CREDIT_MESSAGE, { cause: error, detail });
+    }
     if ((error.message?.toLowerCase() ?? "").includes("retention")) {
       return new AIError(
         "config_missing",
