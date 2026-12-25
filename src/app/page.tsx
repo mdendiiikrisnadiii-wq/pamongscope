@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight, BadgeCheck, Bookmark, Columns3, Compass, FileSearch, FileStack, Search, ScanSearch, ShieldCheck, UserRoundCheck,
@@ -9,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { formatDate, formatNumber } from "@/lib/format";
 import { APC_BUCKETS, INDEXING_OPTIONS } from "@/lib/constants";
+import dendiPhoto from "@/assets/contributors/m-dendi-krisnadi.webp";
 
 type LandingStats = {
   journals_total: number;
@@ -35,17 +37,72 @@ async function getStats(): Promise<{ stats: LandingStats; available: boolean }> 
   }
 }
 
+/**
+ * Study programmes shown on the landing page. Journals from an SK carry only a
+ * name and a publisher until an administrator adds scope and categories, so each
+ * entry opens a keyword search (visible and editable in Journal Explorer) rather
+ * than a category filter that would still be empty.
+ */
 const DISCIPLINES = [
-  { slug: "administrasi-publik", name: "Administrasi Publik", note: "Pelayanan publik, birokrasi, manajemen publik" },
-  { slug: "ilmu-pemerintahan", name: "Ilmu Pemerintahan", note: "Tata kelola, pemerintahan daerah, otonomi" },
-  { slug: "kebijakan-publik", name: "Kebijakan Publik", note: "Formulasi, implementasi, evaluasi kebijakan" },
-  { slug: "manajemen-sdm", name: "Manajemen SDM", note: "Kompetensi dan kinerja aparatur" },
-  { slug: "hukum", name: "Hukum", note: "Hukum administrasi dan tata negara" },
-  { slug: "ekonomi", name: "Ekonomi", note: "Keuangan daerah dan pembangunan" },
-  { slug: "pendidikan", name: "Pendidikan", note: "Pembelajaran dan pendidikan kedinasan" },
-  { slug: "teknologi-informasi", name: "Teknologi Informasi", note: "E-government dan transformasi digital" },
-  { slug: "multidisiplin", name: "Multidisiplin", note: "Lintas bidang ilmu" },
+  { name: "Politik Indonesia Terapan", note: "Politik lokal, pemilu, dan demokrasi", q: "politik or pemilu or demokrasi" },
+  {
+    name: "Pembangunan Ekonomi dan Pemberdayaan Masyarakat",
+    note: "Ekonomi daerah, desa, dan pemberdayaan",
+    q: 'pemberdayaan or "ekonomi pembangunan" or desa or ekonomi',
+  },
+  { name: "Studi Kebijakan Publik", note: "Formulasi, implementasi, dan evaluasi kebijakan", q: 'kebijakan or "public policy"' },
+  {
+    name: "Administrasi Pemerintahan Daerah",
+    note: "Otonomi daerah dan tata kelola pemerintahan",
+    q: 'pemerintahan or otonomi or "administrasi publik" or governance',
+  },
+  { name: "Keuangan Publik", note: "Anggaran, pajak, dan akuntansi sektor publik", q: "keuangan or anggaran or akuntansi or pajak" },
+  {
+    name: "Manajemen Sumber Daya Manusia Sektor Publik",
+    note: "Kepegawaian, kompetensi, dan kinerja aparatur",
+    q: '"sumber daya manusia" or sdm or kepegawaian or aparatur or "human resource"',
+  },
+  {
+    name: "Teknologi Rekayasa Informasi Pemerintahan",
+    note: "E-government dan transformasi digital",
+    q: 'informasi or "e-government" or digital',
+  },
+  { name: "Praktik Perpolisian Tata Pamong", note: "Ketertiban umum dan penegakan peraturan daerah", q: "hukum or kepolisian or ketertiban" },
+  {
+    name: "Studi Kependudukan dan Pencatatan Sipil",
+    note: "Demografi dan administrasi kependudukan",
+    q: "kependudukan or demografi or sosial",
+  },
+  {
+    name: "Manajemen Keamanan dan Keselamatan Publik",
+    note: "Kebencanaan, keamanan, dan perlindungan masyarakat",
+    q: 'keamanan or keselamatan or bencana or lingkungan or "kesehatan masyarakat"',
+  },
 ];
+
+const CONTRIBUTORS = [
+  {
+    name: "Muhammad Dendi Krisnadi",
+    role: "Pengembang Utama dan Inisiator PAMONGSCOPE",
+    photo: dendiPhoto,
+    alt: "Muhammad Dendi Krisnadi mengenakan seragam praja",
+    bio: (
+      <>
+        Praja Institut Pemerintahan Dalam Negeri (IPDN) yang berfokus menghadirkan platform navigasi publikasi ilmiah berbasis
+        kecerdasan buatan (AI), melalui integrasi database jurnal berbasis SK akreditasi terverifikasi, pencarian jurnal
+        berdasarkan bidang keilmuan, analisis kesesuaian artikel dengan <em>focus and scope</em>, serta rekomendasi target
+        publikasi yang informatif, relevan, dan transparan untuk mendukung produktivitas akademik dosen dan praja.
+      </>
+    ),
+  },
+];
+
+const CONTACT = {
+  address: "Kampus pusat IPDN, Jl. Ir. Soekarno KM 20, Cibeusi, Jatinangor, Kabupaten Sumedang, Jawa Barat 45363",
+  email: "34.0358@praja.ipdn.ac.id",
+  phoneDisplay: "0821-5014-2410",
+  phoneHref: "tel:+6282150142410",
+};
 
 const FAQ = [
   {
@@ -88,6 +145,7 @@ export default async function LandingPage() {
             <a href="#akreditasi" className="transition-colors duration-150 hover:text-navy-900">Akreditasi</a>
             <a href="#cara-kerja" className="transition-colors duration-150 hover:text-navy-900">Cara kerja</a>
             <a href="#faq" className="transition-colors duration-150 hover:text-navy-900">FAQ</a>
+            <a href="#kontributor" className="transition-colors duration-150 hover:text-navy-900">Kontributor</a>
           </nav>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
@@ -247,13 +305,15 @@ export default async function LandingPage() {
                 <p className="text-xs font-medium uppercase tracking-[0.14em] text-gold-800">Explore by Discipline</p>
                 <h2 className="mt-3 text-3xl font-semibold">Bidang ilmu kepamongprajaan dan sekitarnya</h2>
               </div>
-              <p className="text-sm text-ink-muted">Pilih bidang untuk membuka Journal Explorer (perlu masuk).</p>
+              <p className="max-w-sm text-sm text-ink-muted">
+                Pilih bidang untuk mencari jurnal terkait di Journal Explorer (perlu masuk). Kata kuncinya dapat Anda ubah di sana.
+              </p>
             </div>
-            <ul className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
               {DISCIPLINES.map((d) => (
-                <li key={d.slug} className="bg-white">
+                <li key={d.name} className="bg-white">
                   <Link
-                    href={`/app/journals?category=${d.slug}`}
+                    href={`/app/journals?q=${encodeURIComponent(d.q)}`}
                     className="group flex h-full items-start justify-between gap-3 p-5 transition-colors duration-150 hover:bg-gold-100/50"
                   >
                     <span>
@@ -377,14 +437,41 @@ export default async function LandingPage() {
             </div>
           </div>
         </section>
+
+        {/* Contributors */}
+        <section id="kontributor" className="scroll-mt-20 border-t border-line py-20">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-gold-800">Kontributor</p>
+            <h2 className="mt-3 text-3xl font-semibold">Kontributor PAMONGSCOPE</h2>
+            <ul className="mt-10 space-y-10">
+              {CONTRIBUTORS.map((c) => (
+                <li key={c.name} className="grid items-start gap-8 rounded-lg border border-line bg-white p-6 sm:p-8 md:grid-cols-[240px_1fr]">
+                  <Image
+                    src={c.photo}
+                    alt={c.alt}
+                    placeholder="blur"
+                    sizes="(min-width: 768px) 240px, 100vw"
+                    className="aspect-[4/5] w-full max-w-60 rounded-lg object-cover"
+                  />
+                  <div>
+                    <h3 className="text-2xl font-semibold text-navy-900">{c.name}</h3>
+                    <p className="mt-1 text-sm font-medium text-gold-800">{c.role}</p>
+                    <p className="mt-4 max-w-prose leading-relaxed text-ink-muted">{c.bio}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       </main>
 
       <footer className="bg-navy-950 text-navy-100">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.3fr_0.8fr_0.7fr_1.3fr]">
           <div>
             <Logo tone="dark" />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-navy-200">
-              Navigate Knowledge. Empower Research. Platform pendukung publikasi ilmiah bagi dosen dan praja.
+            <p className="mt-4 max-w-sm text-sm font-medium text-white">Navigate Knowledge. Empower Research.</p>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-navy-200">
+              Platform pencarian, analisis, dan rekomendasi jurnal ilmiah untuk mendukung produktivitas publikasi dosen dan praja.
             </p>
           </div>
           <div>
@@ -402,13 +489,34 @@ export default async function LandingPage() {
               <li><Link href="/register" className="hover:text-white">Daftar akun</Link></li>
             </ul>
           </div>
+          <div>
+            <p className="text-sm font-semibold text-white">Hubungi Kami</p>
+            <address className="mt-3 space-y-2 text-sm not-italic leading-relaxed">
+              <p className="text-navy-200">{CONTACT.address}</p>
+              <p>
+                <a href={`mailto:${CONTACT.email}`} className="wrap-anywhere underline-offset-2 hover:text-white hover:underline">
+                  {CONTACT.email}
+                </a>
+              </p>
+              <p>
+                <a href={CONTACT.phoneHref} className="underline-offset-2 hover:text-white hover:underline">
+                  {CONTACT.phoneDisplay}
+                </a>
+              </p>
+            </address>
+          </div>
         </div>
         <div className="border-t border-white/10">
-          <p className="mx-auto max-w-6xl px-4 py-5 text-xs leading-relaxed text-navy-200 sm:px-6">
-            PAMONGSCOPE bukan situs resmi institusi mana pun dan tidak menggunakan lambang resmi institusi. Status akreditasi
-            ditampilkan berdasarkan SK yang telah diverifikasi operator; konfirmasi pada sumber resmi sebelum mengambil keputusan
-            publikasi.
-          </p>
+          <div className="mx-auto max-w-6xl space-y-1.5 px-4 py-5 text-xs leading-relaxed text-navy-200 sm:px-6">
+            <p className="text-navy-100">
+              An academic technology initiative developed by M. Dendi Krisnadi, Praja of the Institut Pemerintahan Dalam Negeri
+              (IPDN).
+            </p>
+            <p>
+              PAMONGSCOPE bukan situs resmi IPDN maupun institusi lain. Status akreditasi berasal dari SK yang telah diverifikasi
+              operator; konfirmasi pada sumber resmi sebelum mengambil keputusan publikasi.
+            </p>
+          </div>
         </div>
       </footer>
     </>
