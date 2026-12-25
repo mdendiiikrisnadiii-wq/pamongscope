@@ -15,12 +15,22 @@ export type AIErrorCode =
 export class AIError extends Error {
   readonly code: AIErrorCode;
   readonly retryable: boolean;
+  /**
+   * The provider's own explanation (e.g. the API's 400 message and request id).
+   * Kept for logs and administrators; never shown to regular users.
+   */
+  readonly detail: string | null;
 
-  constructor(code: AIErrorCode, message: string, options?: { retryable?: boolean; cause?: unknown }) {
+  constructor(
+    code: AIErrorCode,
+    message: string,
+    options?: { retryable?: boolean; cause?: unknown; detail?: string | null },
+  ) {
     super(message, { cause: options?.cause });
     this.name = "AIError";
     this.code = code;
     this.retryable = options?.retryable ?? false;
+    this.detail = options?.detail?.trim() ? options.detail.trim().slice(0, 400) : null;
   }
 }
 

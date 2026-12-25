@@ -387,6 +387,8 @@ export async function processNextChunk(supabase: Client, userId: string, jobId: 
   } catch (error) {
     const pages = `hal. ${chunk.first_page}–${chunk.last_page}`;
     if (error instanceof AIError) {
+      // Administrators only: the provider's own reason makes a failure actionable.
+      const reason = error.detail ? `${error.message} (${error.detail})` : error.message;
       if (error.code === "truncated" && chunk.last_page > chunk.first_page) {
         const r = await finish({ outcome: "split", error: `${pages}: ${error.message}` });
         return {
@@ -404,8 +406,8 @@ export async function processNextChunk(supabase: Client, userId: string, jobId: 
         await finish({ outcome: "retry", error: `${pages}: ${error.message}` });
         return { state: "error", message: error.message, retryable: false, code: error.code };
       }
-      await finish({ outcome: error.retryable ? "retry" : "failed", error: `${pages}: ${error.message}` });
-      return { state: "error", message: `${pages}: ${error.message}`, retryable: error.retryable, code: error.code };
+      await finish({ outcome: error.retryable ? "retry" : "failed", error: `${pages}: ${reason}` });
+      return { state: "error", message: `${pages}: ${reason}`, retryable: error.retryable, code: error.code };
     }
     const message = error instanceof PipelineError || error instanceof PdfReadError ? error.message : "Kesalahan sistem saat memproses halaman.";
     if (!(error instanceof PipelineError || error instanceof PdfReadError)) console.error("[sk-step]", error);

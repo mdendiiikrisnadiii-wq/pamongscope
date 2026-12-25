@@ -41,6 +41,10 @@ Respons diperiksa melalui `stop_reason` **sebelum** isinya dipercaya:
 
 Setelah itu keluaran divalidasi ulang dengan Zod.
 
+**Batas kerumitan skema.** Setiap properti yang boleh `null` adalah *union type* yang memperbesar grammar hasil kompilasi skema. Claude Opus 5.5 dan model sebelumnya menerima paling banyak 16 properti seperti itu per permintaan. Model yang lebih baru menolak skema hasil kompilasi yang terlalu besar dengan galat yang sama: HTTP 400 `Schema is too complex for compilation.` Karena itu skema SK dikirim dalam format *wire* (`skChunkWireSchema`): kolom teks memakai `""` untuk "tidak tertulis", lalu `fromSkChunkWire()` mengubahnya kembali menjadi `null`. Angka dan jenis akreditasi tetap boleh `null`, sehingga totalnya 6 union. `tests/unit/ai-schemas.test.ts` menjaga ketiga skema API tetap di bawah batas itu.
+
+**Galat dari API tercatat lengkap.** Pesan asli API (status HTTP, alasan, dan `request_id`) disimpan di `ai_processing_logs.error_message` dan di log server Vercel (`[ai] …`). Untuk pemrosesan SK, pesan itu juga tampil di halaman dokumen admin. Pengguna biasa hanya melihat pesan umum.
+
 **Fallback sisi server aktif.** Bila model utama menolak permintaan karena klasifikasi keamanan, API otomatis mencoba model cadangan yang sesuai. Kolom `model` di log dan di hasil analisis mencatat model yang benar-benar menjawab. Untuk menonaktifkannya, hapus `betas` dan `fallbacks` di `lib/ai/anthropic.ts`.
 
 **Retensi data.** `claude-opus-5-6` mensyaratkan retensi data 30 hari di sisi Anthropic. Bila organisasi Anda memakai *zero data retention*, set `ANTHROPIC_MODEL=claude-opus-5-5`.

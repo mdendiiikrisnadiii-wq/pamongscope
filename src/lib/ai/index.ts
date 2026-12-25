@@ -123,11 +123,18 @@ export async function runAI<T>(opts: RunOptions<T>): Promise<AIResult<T> & { pro
       input_tokens: 0,
       output_tokens: 0,
       duration_ms: Date.now() - started,
-      error_message: error instanceof Error ? error.message.slice(0, 500) : "unknown error",
+      error_message: logMessage(error),
     });
     if (!(error instanceof AIError)) console.error("[ai]", error);
+    else if (error.detail) console.error(`[ai] ${opts.feature} ${error.code}: ${error.detail}`);
     throw error instanceof AIError ? error : new AIError("provider_error", "Terjadi kesalahan pada layanan AI.", { cause: error });
   }
+}
+
+function logMessage(error: unknown): string {
+  if (!(error instanceof Error)) return "unknown error";
+  const detail = error instanceof AIError && error.detail ? ` [${error.detail}]` : "";
+  return `${error.message}${detail}`.slice(0, 500);
 }
 
 async function writeLog(

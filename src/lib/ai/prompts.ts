@@ -18,14 +18,14 @@ How to read the document:
   - "Akreditasi Turun Peringkat dari Peringkat 3 ke Peringkat 4 ..." -> rank 4, previous_rank 3, accreditation_type "turun".
   When the table is grouped under "PERINGKAT n" headings, the row's rank should equal n; if it does not, report what the row says and add "rank" to uncertain_fields.
 - The validity period is usually written as "mulai Volume a Nomor b Tahun c sampai Volume d Nomor e Tahun f": volume a, issue b, start_year c, end_volume d, end_issue e, end_year f. Fill only what is printed.
-- Copy ISSNs as printed, even when a digit seems to be missing. Do not compute, guess or complete digits. If the table has a single ISSN column headed "EISSN" or "E-ISSN", it is the online ISSN; "P-ISSN" is the print ISSN. If only one ISSN is printed, leave the other null.
+- Copy ISSNs as printed, even when a digit seems to be missing. Do not compute, guess or complete digits. If the table has a single ISSN column headed "EISSN" or "E-ISSN", it is the online ISSN; "P-ISSN" is the print ISSN. If only one ISSN is printed, leave the other empty ("").
 - source_page must be the page number in the original document (the numbers given to you), not the position within the chunk.
 - evidence_text is the row as you read it, verbatim and short.
-- Use null for anything not printed or not legible. Lower the confidence and list the field in uncertain_fields when you are unsure. Never fill a field from general knowledge about a journal.
+- For anything not printed or not legible, use an empty string "" in text fields and null in number fields (rank, previous_rank, years, meta_source_page) and accreditation_type. Lower the confidence and list the field in uncertain_fields when you are unsure. Never fill a field from general knowledge about a journal.
 - Rows cut by a page break: within your pages, join the parts and report the row once, on the page where it starts. The instructions for each chunk say how to treat a row cut at the start or end of the chunk.
 
 Document metadata:
-- Fill it only from the pages you received; use null and document_kind "unknown" when they do not show it.
+- Fill it only from the pages you received; use "" (text), null (meta_source_page) and document_kind "unknown" when they do not show it.
 - A cover letter (e.g. "Pemberitahuan", with "Nomor :", "Lampiran :", "Hal :" lines and a recipient) often precedes the decree and carries its own letter number and date. decree_number and decree_date belong to the decree itself: the number printed under "KEPUTUSAN <authority> NOMOR ..." and the date after "Ditetapkan di ... pada tanggal ...". Never use the cover letter's number or date.
 - A clause such as "Keputusan ... Nomor X tentang ... dicabut dan dinyatakan tidak berlaku" means this decree revokes decree X: put X in references_previous_decree. Do not confuse it with this decree's own number. Use document_kind "revocation" only for a decree whose purpose is revoking; a decree that assigns ranks and also revokes an older one is not a revocation.
 - The accreditation round named by the decree (e.g. "Periode 3 Tahun 2025") goes in period_label.

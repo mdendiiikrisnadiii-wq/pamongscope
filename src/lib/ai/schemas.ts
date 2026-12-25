@@ -6,6 +6,8 @@ import { z } from "zod";
  * Rules for these schemas:
  * - Every property is required and uses `nullable()` for "not found", so the
  *   model must say "null" explicitly instead of silently omitting a field.
+ *   Each nullable property is a union type that grows the compiled grammar, so
+ *   keep them few (at most 16 per schema; see the SK wire format below).
  * - Numeric ranges are re-checked in code after parsing (structured outputs do
  *   not enforce every JSON-Schema constraint), so keep the schema permissive and
  *   the post-processing strict.
@@ -82,6 +84,97 @@ export const skChunkOutputSchema = z.object({
 });
 
 export type SkChunkOutput = z.infer<typeof skChunkOutputSchema>;
+
+// ---------------------------------------------------------------------------
+// Wire format of the SK schema sent to the API
+// ---------------------------------------------------------------------------
+//
+// Structured outputs compile every nullable property (a union type) into the
+// decoding grammar. Claude Opus 5.5 and earlier accept at most 16 such
+// properties per request, and on later models a large compiled schema is
+// rejected the same way: HTTP 400 "Schema is too complex for compilation".
+// The SK schema above has 22, so on the wire every text field uses "" for
+// "not printed" and fromSkChunkWire() turns it back into null. Numbers and the
+// accreditation type stay nullable (6 unions).
+
+const printed = (what: string) => z.string().describe(`${what}. Empty string "" if not printed or not legible.`);
+
+const skJournalRowWireSchema = z.object({
+  printed_row_number: printed("The row's number as printed in the NO column (numbering may restart per section)"),
+  journal_name: printed("Journal name exactly as printed"),
+  print_issn: printed("p-ISSN as printed (NNNN-NNNN)"),
+  online_issn: printed("e-ISSN as printed (NNNN-NNNN)"),
+  publisher: printed("Publisher / managing institution if printed in the row"),
+  rank: skJournalRowSchema.shape.rank,
+  previous_rank: skJournalRowSchema.shape.previous_rank,
+  volume: printed("Starting volume of the accreditation period"),
+  issue: printed("Starting issue/number of the accreditation period"),
+  start_year: skJournalRowSchema.shape.start_year,
+  end_volume: printed("Final volume of the accreditation period"),
+  end_issue: printed("Final issue/number of the accreditation period"),
+  end_year: skJournalRowSchema.shape.end_year,
+  accreditation_type: skJournalRowSchema.shape.accreditation_type,
+  note: printed("Other notes printed in the row (e.g. 'perubahan nama')"),
+  source_page: skJournalRowSchema.shape.source_page,
+  evidence_text: skJournalRowSchema.shape.evidence_text,
+  confidence: skJournalRowSchema.shape.confidence,
+  field_confidence: skFieldConfidenceSchema,
+  uncertain_fields: skJournalRowSchema.shape.uncertain_fields,
+});
+
+const skDocumentMetaWireSchema = z.object({
+  decree_number: printed("The decree's own number (under 'KEPUTUSAN ... NOMOR')"),
+  decree_date: printed("ISO date YYYY-MM-DD of the decree"),
+  issuing_authority: printed("Authority issuing the decree"),
+  legal_basis: skDocumentMetaSchema.shape.legal_basis,
+  decree_subject: printed("Subject/title of the decree ('tentang ...')"),
+  period_label: printed("Accreditation period label if stated (e.g. 'Periode II Tahun 2025')"),
+  document_kind: skDocumentMetaSchema.shape.document_kind,
+  references_previous_decree: printed("Decree number this SK amends/corrects/revokes"),
+  meta_source_page: skDocumentMetaSchema.shape.meta_source_page,
+});
+
+export const skChunkWireSchema = skChunkOutputSchema.extend({
+  document_meta: skDocumentMetaWireSchema,
+  journals: z.array(skJournalRowWireSchema),
+});
+
+export type SkChunkWire = z.infer<typeof skChunkWireSchema>;
+
+/** "" (or a literal "null") means not printed. */
+function orNull(value: string): string | null {
+  const v = value.trim();
+  return v === "" || v.toLowerCase() === "null" ? null : value;
+}
+
+export function fromSkChunkWire(wire: SkChunkWire): SkChunkOutput {
+  const m = wire.document_meta;
+  return {
+    ...wire,
+    document_meta: {
+      ...m,
+      decree_number: orNull(m.decree_number),
+      decree_date: orNull(m.decree_date),
+      issuing_authority: orNull(m.issuing_authority),
+      decree_subject: orNull(m.decree_subject),
+      period_label: orNull(m.period_label),
+      references_previous_decree: orNull(m.references_previous_decree),
+    },
+    journals: wire.journals.map((r) => ({
+      ...r,
+      printed_row_number: orNull(r.printed_row_number),
+      journal_name: orNull(r.journal_name),
+      print_issn: orNull(r.print_issn),
+      online_issn: orNull(r.online_issn),
+      publisher: orNull(r.publisher),
+      volume: orNull(r.volume),
+      issue: orNull(r.issue),
+      end_volume: orNull(r.end_volume),
+      end_issue: orNull(r.end_issue),
+      note: orNull(r.note),
+    })),
+  };
+}
 export type SkJournalRow = z.infer<typeof skJournalRowSchema>;
 export type SkDocumentMeta = z.infer<typeof skDocumentMetaSchema>;
 

@@ -14,7 +14,7 @@ import {
   skTextChunkPrompt,
   skVisionChunkPrompt,
 } from "./prompts";
-import { articleAnalysisSchema, journalScoringSchema, skChunkOutputSchema } from "./schemas";
+import { articleAnalysisSchema, fromSkChunkWire, journalScoringSchema, skChunkWireSchema } from "./schemas";
 import type { AIProvider, AIResult, ArticleInput, ScoringInput, SkChunkInput } from "./types";
 
 type Effort = "low" | "medium" | "high" | "xhigh" | "max";
@@ -157,7 +157,7 @@ export class AnthropicProvider implements AIProvider {
     };
   }
 
-  extractSkChunk(input: SkChunkInput) {
+  async extractSkChunk(input: SkChunkInput) {
     const content: MessageContent =
       input.mode === "text"
         ? skTextChunkPrompt(input)
@@ -168,14 +168,15 @@ export class AnthropicProvider implements AIProvider {
             },
             { type: "text", text: skVisionChunkPrompt(input) },
           ];
-    return this.call({
+    const res = await this.call({
       feature: "sk",
       system: SK_EXTRACTION_SYSTEM,
       content,
-      schema: skChunkOutputSchema,
+      schema: skChunkWireSchema,
       maxTokens: 64000,
       timeoutMs: 270_000,
     });
+    return { ...res, data: fromSkChunkWire(res.data) };
   }
 
   analyzeArticle(input: ArticleInput) {
@@ -213,45 +214,59 @@ export class AnthropicProvider implements AIProvider {
   }
 }
 
+/** The API's own message plus request id, for logs; the SDK's message already carries the status. */
+function apiDetail(error: unknown): string | null {
+  if (!(error instanceof Anthropic.APIError)) return null;
+  const body = error.error as { error?: { message?: unknown } } | undefined;
+  const message = typeof body?.error?.message === "string" ? body.error.message : error.message;
+  return [error.status ? `HTTP ${error.status}` : null, message, error.requestID ? `request_id ${error.requestID}` : null]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 function mapSdkError(error: unknown): AIError {
   if (error instanceof AIError) return error;
+  const detail = apiDetail(error);
   if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
     return new AIError(
       "config_missing",
       "Kunci API Anthropic ditolak (tidak valid atau tidak memiliki izin). Periksa ANTHROPIC_API_KEY.",
-      { cause: error },
+      { cause: error, detail },
     );
   }
   if (error instanceof Anthropic.RateLimitError) {
     return new AIError("rate_limited", "Batas laju API Anthropic tercapai. Coba lagi beberapa saat lagi.", {
       retryable: true,
       cause: error,
+      detail,
     });
   }
   if (error instanceof Anthropic.OverloadedError || error instanceof Anthropic.InternalServerError) {
     return new AIError("provider_error", "Layanan AI sedang sibuk atau mengalami gangguan. Coba lagi beberapa saat lagi.", {
       retryable: true,
       cause: error,
+      detail,
     });
   }
   if (error instanceof Anthropic.APIConnectionTimeoutError || error instanceof Anthropic.APIConnectionError) {
     return new AIError("provider_error", "Koneksi ke layanan AI gagal atau melewati batas waktu. Coba lagi.", {
       retryable: true,
       cause: error,
+      detail,
     });
   }
   if (error instanceof Anthropic.BadRequestError) {
-    const detail = error.message?.toLowerCase() ?? "";
-    if (detail.includes("retention")) {
+    if ((error.message?.toLowerCase() ?? "").includes("retention")) {
       return new AIError(
         "config_missing",
         "Model yang dipilih memerlukan kebijakan retensi data 30 hari. Atur ANTHROPIC_MODEL=claude-opus-5-5 bila organisasi menggunakan zero data retention.",
-        { cause: error },
+        { cause: error, detail },
       );
     }
     return new AIError("input_invalid", "Permintaan ke layanan AI ditolak karena format masukan tidak valid.", {
       cause: error,
+      detail,
     });
   }
-  return new AIError("provider_error", "Terjadi kesalahan pada layanan AI.", { retryable: true, cause: error });
+  return new AIError("provider_error", "Terjadi kesalahan pada layanan AI.", { retryable: true, cause: error, detail });
 }
