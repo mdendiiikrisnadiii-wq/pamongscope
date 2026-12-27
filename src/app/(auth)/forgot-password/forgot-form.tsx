@@ -21,7 +21,7 @@ export function ForgotForm() {
     }),
   );
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       {message ? <Alert tone={message.tone}>{message.text}</Alert> : null}
       <Field id="email" label="Email" required error={form.formState.errors.email?.message}>
         <Input type="email" autoComplete="email" {...form.register("email")} />

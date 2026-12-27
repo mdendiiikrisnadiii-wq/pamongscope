@@ -29,7 +29,7 @@ export function LoginForm({ next }: { next?: string }) {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       {serverError ? <Alert tone="danger" title="Gagal masuk">{serverError}</Alert> : null}
       <Field id="email" label="Email" required error={form.formState.errors.email?.message}>
         <Input type="email" autoComplete="email" inputMode="email" {...form.register("email")} />

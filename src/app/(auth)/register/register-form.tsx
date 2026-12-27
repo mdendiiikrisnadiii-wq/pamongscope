@@ -47,7 +47,7 @@ export function RegisterForm({ approvalMode }: { approvalMode: boolean }) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       {serverError ? <Alert tone="danger" title="Pendaftaran gagal">{serverError}</Alert> : null}
       <Field id="fullName" label="Nama lengkap" required error={errors.fullName?.message}>
         <Input autoComplete="name" {...form.register("fullName")} />

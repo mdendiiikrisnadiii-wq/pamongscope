@@ -44,6 +44,13 @@ test.describe("every page renders without errors or horizontal scroll", () => {
     await expect(page.getByRole("heading", { name: "Halaman tidak ditemukan" })).toBeVisible();
   });
 
+  test("password forms post, so a submit before hydration never puts credentials in the URL", async ({ page }) => {
+    for (const r of ["/login", "/register", "/forgot-password"]) {
+      await page.goto(r);
+      await expect(page.locator("main form").first(), r).toHaveAttribute("method", "post");
+    }
+  });
+
   test("a signed-in user can get back to the landing page from the app menu", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await signIn(page, E2E_USER.email, E2E_USER.password);

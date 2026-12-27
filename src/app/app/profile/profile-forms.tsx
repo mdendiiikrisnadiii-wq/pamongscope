@@ -21,6 +21,7 @@ export function ProfileForm({ initial, email }: { initial: ProfileInput; email: 
   const e = form.formState.errors;
   return (
     <form
+      method="post"
       noValidate
       className="space-y-4"
       onSubmit={form.handleSubmit((values) =>
@@ -75,6 +76,7 @@ export function PasswordForm() {
   const set = (k: keyof typeof values) => (ev: React.ChangeEvent<HTMLInputElement>) => setValues((v) => ({ ...v, [k]: ev.target.value }));
   return (
     <form
+      method="post"
       noValidate
       className="space-y-4"
       onSubmit={(ev) => {

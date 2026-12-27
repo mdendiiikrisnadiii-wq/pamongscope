@@ -23,7 +23,7 @@ export function ResetForm() {
     }),
   );
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       {error ? <Alert tone="danger">{error}</Alert> : null}
       <Field id="password" label="Kata sandi baru" required error={form.formState.errors.password?.message}>
         <Input type="password" autoComplete="new-password" {...form.register("password")} />
