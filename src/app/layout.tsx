@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
+import { publicEnv } from "@/lib/env";
 import "./globals.css";
 
 // Display: Fraunces — editorial serif for a scholarly-publishing product.
@@ -27,6 +28,21 @@ export const metadata: Metadata = {
   description:
     "Platform pencarian, analisis, dan rekomendasi jurnal ilmiah berbasis AI untuk dosen dan praja, bersumber dari SK Akreditasi Jurnal yang diverifikasi operator.",
   applicationName: "PAMONGSCOPE",
+  // Link previews (WhatsApp, Telegram, Facebook, X) need absolute image URLs.
+  // The image itself comes from app/opengraph-image.jpg and app/twitter-image.jpg.
+  metadataBase: new URL(publicEnv.siteUrl),
+  openGraph: {
+    type: "website",
+    siteName: "PAMONGSCOPE",
+    locale: "id_ID",
+    title: "PAMONGSCOPE — Navigate Knowledge. Empower Research.",
+    description: "Platform pencarian, analisis, dan rekomendasi jurnal ilmiah untuk dosen dan praja, berbasis SK akreditasi jurnal yang terverifikasi.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PAMONGSCOPE — Navigate Knowledge. Empower Research.",
+    description: "Platform pencarian, analisis, dan rekomendasi jurnal ilmiah untuk dosen dan praja.",
+  },
 };
 
 export const viewport: Viewport = {
