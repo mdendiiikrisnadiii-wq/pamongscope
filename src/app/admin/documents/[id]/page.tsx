@@ -20,6 +20,8 @@ import { DocumentActions } from "./document-actions";
 import { DocumentMetaForm, type MetaSuggestion } from "./meta-form";
 import { ProcessingPanel, type JobView } from "./processing-panel";
 
+const REVIEW_STATUSES = ["pending", "approved", "rejected", "needs_correction", "applied"] as const;
+
 export const metadata: Metadata = { title: "Detail dokumen SK" };
 
 // Server actions on this page process whole decrees (thousands of rows).
@@ -35,14 +37,23 @@ export default async function DocumentDetailPage({ params, searchParams }: PageP
   const { data: doc } = await supabase.from("accreditation_documents").select("*").eq("id", id).maybeSingle();
   if (!doc) notFound();
 
-  const [{ data: jobs }, { data: records }, { data: related }, { data: others }, { data: uploader }] = await Promise.all([
+  const [{ data: jobs }, statusCounts, { data: related }, { data: others }, { data: uploader }] = await Promise.all([
     supabase
       .from("accreditation_extraction_jobs")
       .select("*")
       .eq("document_id", id)
       .order("created_at", { ascending: false })
       .limit(1),
-    supabase.from("accreditation_extraction_records").select("review_status").eq("document_id", id),
+    // Counted in the database: fetching the rows would stop at the API's row limit (1,000).
+    Promise.all(
+      REVIEW_STATUSES.map((status) =>
+        supabase
+          .from("accreditation_extraction_records")
+          .select("id", { count: "exact", head: true })
+          .eq("document_id", id)
+          .eq("review_status", status),
+      ),
+    ),
     doc.related_document_id
       ? supabase.from("accreditation_documents").select("id, internal_number, decree_number, title").eq("id", doc.related_document_id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -79,9 +90,8 @@ export default async function DocumentDetailPage({ params, searchParams }: PageP
       }
     : null;
 
-  const counts: Record<string, number> = {};
-  for (const r of records ?? []) counts[r.review_status] = (counts[r.review_status] ?? 0) + 1;
-  const totalRecords = records?.length ?? 0;
+  const counts: Record<string, number> = Object.fromEntries(REVIEW_STATUSES.map((status, i) => [status, statusCounts[i].count ?? 0]));
+  const totalRecords = Object.values(counts).reduce((sum, n) => sum + n, 0);
   const appliedCount = counts.applied ?? 0;
   const ai = getAIStatus();
   const readOnly = ["published", "archived"].includes(doc.status) || appliedCount > 0;
